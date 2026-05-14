@@ -26,9 +26,14 @@ def get_items(db: Session = Depends(get_db)):
     return db.query(models.Item).all()
 
 @app.post("/items")
-def create_item(name: str, description: str, db: Session = Depends(get_db)):
-    item = models.Item(name=name, description=description)
-    db.add(item)
+def create_item(item: models.ItemCreate, db: Session = Depends(get_db)):
+    db_item = models.Item(
+        name=item.name,
+        quantity=item.quantity,
+        calories=item.calories,
+        protein=item.protein,
+    )
+    db.add(db_item)
     db.commit()
-    db.refresh(item)
-    return item
+    db.refresh(db_item)
+    return db_item

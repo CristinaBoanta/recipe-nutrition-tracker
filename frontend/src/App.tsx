@@ -1,40 +1,54 @@
 import { useState, useEffect } from 'react';
 import { Field, Form, Formik } from 'formik';
+import { api, type Item } from './api';
 
 export default function App() {
   const [entries, setEntries] = useState<
     { name: string; quantity: string; calories: string; protein: string }[]
   >([]);
 
-  const [items, setItems] = useState([]);
+const [items, setItems] = useState<Item[]>([]);
 
-  // Get all items
+// console.log(items.map((item) => console.log(item.name)), 'item')
+
 useEffect(() => {
-  fetch("http://localhost:8000/items")
-    .then(res => res.json())
-    .then(data => setItems(data));
+  const fetchItems = async () => {
+    const data = await api.getItems();
+    setItems(data);
+  };
+  fetchItems();
 }, []);
 
   return (
     <div className="min-h-screen bg-(--bg) text-(--text) p-8">
       <h1 className="text-2xl font-semibold text-(--text-h) mb-6">Food Log</h1>
 
-      <div>{items}</div>
+      <div>
+        {/* {items} */}
+      </div>
 
       <Formik
         initialValues={{ name: '', quantity: '', calories: '', protein: '' }}
         onSubmit={(values, actions) => {
           if (values.name.trim()) {
-            setEntries((prev) => [
-              {
-                name: values.name.trim(),
-                quantity: values.quantity.trim(),
-                calories: values.calories.trim(),
-                protein: values.protein.trim(),
-              },
-              ...prev,
-            ]);
-            actions.resetForm();
+            api.createItem({
+              name: values.name,
+              quantity: values.quantity,
+              calories: values.calories,
+              protein: values.protein,
+            })
+              .then(() => {
+                setEntries((prev) => [
+                  {
+                    name: values.name.trim(),
+                    quantity: values.quantity.trim(),
+                    calories: values.calories.trim(),
+                    protein: values.protein.trim(),
+                  },
+                  ...prev,
+                ]);
+                actions.resetForm();
+              });
           }
         }}
       >
@@ -73,7 +87,6 @@ useEffect(() => {
           const totalCalories =
             Number(entry.calories) * (Number(entry.quantity) / 100);
           const totalProtein = Number(entry.quantity) * Number(Number(entry.protein) / 100);
-          console.log('totalProtein: ', totalProtein);
           return (
             <li
               key={i}
