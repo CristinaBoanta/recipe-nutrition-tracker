@@ -5,6 +5,11 @@ import { api, type Item } from './api';
 export default function App() {
   const [items, setItems] = useState<Item[]>([]);
 
+  const handleDeleteItem = async (id: number) => {
+    await api.deleteItem(id);
+    setItems((prev) => prev.filter((item) => item.id !== id))
+  }
+
   useEffect(() => {
     const fetchItems = async () => {
       const data = await api.getItems();
@@ -63,13 +68,14 @@ export default function App() {
       </Formik>
 
       <ul className="space-y-2">
-        {items.map((entry, i) => {
+        {items.map((entry) => {
           const totalCalories =
             Number(entry.calories) * (Number(entry.quantity) / 100);
           const totalProtein = Number(entry.quantity) * Number(Number(entry.protein) / 100);
+          console.log(entry, 'entry...')
           return (
             <li
-              key={i}
+              key={entry.id}
               className="text-sm text-(--text-h) border border-(--border) rounded-xl px-4 py-2 flex justify-between"
             >
               <div>{`${entry.quantity}g ${entry.name}`}</div>
@@ -79,6 +85,10 @@ export default function App() {
                   <div>{totalProtein}g protein</div>
                 </div>
                 <div>{`(${entry.calories} calories per 100g)`}</div>
+                <button onClick={() => handleDeleteItem(entry.id)} 
+                  className='rounded-xl border border-(--accent-border) bg-(--accent-bg) px-4 py-2 text-sm font-semibold text-(--accent)'>
+                    Delete
+                </button>
               </div>
             </li>
           );
