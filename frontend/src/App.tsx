@@ -3,52 +3,32 @@ import { Field, Form, Formik } from 'formik';
 import { api, type Item } from './api';
 
 export default function App() {
-  const [entries, setEntries] = useState<
-    { name: string; quantity: string; calories: string; protein: string }[]
-  >([]);
+  const [items, setItems] = useState<Item[]>([]);
 
-const [items, setItems] = useState<Item[]>([]);
-
-// console.log(items.map((item) => console.log(item.name)), 'item')
-
-useEffect(() => {
-  const fetchItems = async () => {
-    const data = await api.getItems();
-    setItems(data);
-  };
-  fetchItems();
-}, []);
+  useEffect(() => {
+    const fetchItems = async () => {
+      const data = await api.getItems();
+      setItems(data);
+    };
+    fetchItems();
+  }, []);
 
   return (
     <div className="min-h-screen bg-(--bg) text-(--text) p-8">
       <h1 className="text-2xl font-semibold text-(--text-h) mb-6">Food Log</h1>
 
-      <div>
-        {/* {items} */}
-      </div>
-
       <Formik
         initialValues={{ name: '', quantity: '', calories: '', protein: '' }}
-        onSubmit={(values, actions) => {
+        onSubmit={async (values, actions) => {
           if (values.name.trim()) {
-            api.createItem({
-              name: values.name,
-              quantity: values.quantity,
-              calories: values.calories,
-              protein: values.protein,
-            })
-              .then(() => {
-                setEntries((prev) => [
-                  {
-                    name: values.name.trim(),
-                    quantity: values.quantity.trim(),
-                    calories: values.calories.trim(),
-                    protein: values.protein.trim(),
-                  },
-                  ...prev,
-                ]);
-                actions.resetForm();
-              });
+            const saved = await api.createItem({
+              name: values.name.trim(),
+              quantity: values.quantity.trim(),
+              calories: values.calories.trim(),
+              protein: values.protein.trim(),
+            });
+            setItems((prev) => [saved, ...prev]);
+            actions.resetForm();
           }
         }}
       >
@@ -83,7 +63,7 @@ useEffect(() => {
       </Formik>
 
       <ul className="space-y-2">
-        {entries.map((entry, i) => {
+        {items.map((entry, i) => {
           const totalCalories =
             Number(entry.calories) * (Number(entry.quantity) / 100);
           const totalProtein = Number(entry.quantity) * Number(Number(entry.protein) / 100);
