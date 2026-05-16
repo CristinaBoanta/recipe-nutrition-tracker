@@ -1,6 +1,15 @@
 import { useState, useEffect } from 'react';
 import { Field, Form, Formik } from 'formik';
 import { api, type Item } from '../api';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "../components/Dialog";
+import { Button } from '../components/Button';
 
 export default function FoodLog() {
   const [items, setItems] = useState<Item[]>([]);
@@ -22,7 +31,19 @@ export default function FoodLog() {
     <div>
       <h1 className="text-2xl font-semibold text-(--text-h) mb-6">Food Log</h1>
 
-      <Formik
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button 
+              variant="outline"
+              className='mb-8 cursor-pointer'>
+                Add ingredient
+          </Button>
+        </DialogTrigger>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className='mb-4'>Ingredient Nutrition</DialogTitle>
+            <DialogDescription>
+            <Formik
         initialValues={{ name: '', quantity: '', calories: '', protein: '' }}
         onSubmit={async (values, actions) => {
           if (values.name.trim()) {
@@ -66,6 +87,10 @@ export default function FoodLog() {
           </button>
         </Form>
       </Formik>
+            </DialogDescription>
+          </DialogHeader>
+        </DialogContent>
+      </Dialog>
 
       <ul className="space-y-2">
         {items.map((entry) => {
@@ -88,7 +113,7 @@ export default function FoodLog() {
                 <div>{`(${entry.calories} calories per 100g)`}</div>
                 <button
                   onClick={() => handleDeleteItem(entry.id)}
-                  className="rounded-xl border border-(--accent-border) bg-(--accent-bg) px-4 py-2 text-sm font-semibold text-(--accent)"
+                  className="mt-4 rounded-xl border border-(--accent-border) bg-(--accent-bg) px-4 py-2 text-sm font-semibold text-(--accent)"
                 >
                   Delete
                 </button>
